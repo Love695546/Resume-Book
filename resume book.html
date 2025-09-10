@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Resume Flipbook — Ready</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js" integrity="sha512-z8IYLHO8bTgFqj+yrPyIJnzBDf7DDhWwiEsk4sY+Oe6J2M+WQequeGS7qioI5vT6rXgVRb4K1UVQC5ER7MKzKQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  
+  /* Shared styling */
+  .page-inner {
+    padding: 20px;
+  font-family: "Poppins", sans-serif;
+  color: #333;
+}
+
+/* LEFT FACE (About + Contact) */
+.about-page h2 {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  color: #222;
+}
+
+.about-page p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #555;
+}
+
+.contact-info {
+  margin-top: 20px;
+}
+
+.contact-info p {
+  margin: 6px 0;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.contact-info i {
+  color: #0078ff;
+  width: 18px;
+  text-align: center;
+}
+
+.contact-info a {
+  color: #0078ff;
+  text-decoration: none;
+}
+.contact-info a:hover {
+  text-decoration: underline;
+}
+
+/* RIGHT FACE (Profile) */
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.profile-img {
+  width: 140px;
+  height: 140px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 3px solid #0078ff;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+.profile-info {
+  flex: 1;
+}
+
+.profile-name {
+  font-size: 22px;
+  font-weight: 600;
+  margin: 0;
+  color: #222;
+}
+
+.profile-title {
+  font-size: 16px;
+  font-weight: 500;
+  margin: 4px 0 12px;
+  color: #0078ff;
+}
+
+.profile-summary {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #555;
+}
+
+/* Contact Page */
+.contact-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  text-align: center;
+}
+
+.contact-title {
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 20px;
+  color: #222;
+}
+
+.social-links {
+  display: flex;
+  gap: 20px;
+}
+
+.social-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  color: #fff;
+  text-decoration: none;
+  transition: transform 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.social-icon::before {
+  content: "";
+  position: absolute;
+  width: 120%;
+  height: 120%;
+  background: radial-gradient(circle, rgba(255,255,255,0.6) 20%, transparent 70%);
+  opacity: 0;
+  border-radius: 50%;
+  transition: opacity 0.4s, transform 0.4s;
+}
+
+.social-icon:hover {
+  transform: scale(1.15);
+}
+
+.social-icon:hover::before {
+  opacity: 1;
+  transform: scale(1.3);
+}
+
+/* Specific brand colors */
+.social-icon.fb { background: #3b5998; }
+.social-icon.tw { background: #1da1f2; }
+.social-icon.li { background: #0077b5; }
+.social-icon.gh { background: #333; }
+.social-icon.ig { background: #e4405f; }
+.yt { background: #ff0000; }  /* YouTube red */
+
+#downloadPDF {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+}
+
+:root {
+  /* Professional color palette */
+  --bg1: #1f2937;      /* Dark slate gray background */
+  --bg2: #4b5563;      /* Medium gray gradient */
+  --accent: #3b82f6;   /* Professional blue for highlights/buttons */
+  --accent-alt: #10b981; /* Secondary accent: teal-green */
+  --text-primary: #f9fafb; /* Off-white for text */
+  --text-secondary: #d1d5db; /* Light gray for secondary text */
+  --card-bg: #111827;   /* Dark card background */
+  --shadow: rgba(0, 0, 0, 0.25); /* Slightly stronger shadow */
+  --book-w: 900px;
+  --book-h: 520px;
+  --font: "Poppins", sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:var(--font);
+  background:linear-gradient(135deg,var(--bg1),var(--bg2));
+  display:flex;align-items:center;justify-content:center;padding:30px;
+  min-height:100vh;
+}
+
+.stage{width:calc(var(--book-w)+120px);max-width:100%;display:flex;flex-direction:column;align-items:center;gap:18px}
+
+.book-wrap{width:var(--book-w);height:var(--book-h);perspective:2400px;position:relative;user-select:none}
+.book{width:100%;height:100%;position:relative;transform-style:preserve-3d;display:flex;align-items:center;justify-content:center}
+.spine{position:absolute;left:50%;top:0;transform:translateX(-50%);width:6px;height:100%;background:linear-gradient(180deg,rgba(0,0,0,0.12),rgba(255,255,255,0.03));border-radius:3px;z-index:2000}
+
+.book::after{
+    content:'';position:absolute;left:50%;bottom:-28px;transform:translateX(-50%);
+    width:calc(100% - 80px);height:28px;filter:blur(14px);
+    background:radial-gradient(closest-side, rgba(0,0,0,0.28), transparent 60%);opacity:0.9;z-index:0;
+  }
+
+  /* sheet covers full book area and contains two faces */
+  .sheet{position:absolute;left:0;top:0;width:100%;height:100%;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.25,.8,.25,1);pointer-events:auto}
+  .sheet .face{position:absolute;top:0;height:100%;width:50%;overflow:hidden;border-radius:8px;background:#fff;box-shadow:0 8px 18px var(--shadow);backface-visibility:hidden;display:flex;align-items:flex-start}
+  .face.right{right:0;transform-origin:left center;border-left:1px solid rgba(0,0,0,0.04)}
+  .face.left{left:0;transform-origin:right center;transform:rotateY(180deg);border-right:1px solid rgba(0,0,0,0.04)}
+  .page-inner{padding:28px;width:100%;height:100%;overflow:auto;font-size:14px;color:#333;background:linear-gradient(180deg,#fff,#fbfbff);border-radius:6px;box-shadow:inset 0 1px 0 rgba(0,0,0,0.02)}
+  .page-inner h2{font-size:20px;margin-bottom:10px;color:#222}
+  .page-inner p, .page-inner li{color:#555;line-height:1.6}
+  .face::after{content:'';position:absolute;top:0;height:100%;width:6px;background:linear-gradient(180deg,#e9eefc,#fef4f1);opacity:0.9;pointer-events:none}
+  .face.right::after{left:0}.face.left::after{right:0}
+  
+  /* flipped state */
+  .sheet.flipped{transform:rotateY(-180deg)}
+  
+  /* corner handle */
+  .corner-handle{position:absolute;width:56px;height:56px;bottom:18px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .2s ease;z-index:4000}
+  .face.right .corner-handle{right:18px}
+  .face.left .corner-handle{left:18px}
+  .face.right:hover .corner-handle,.face.left:hover .corner-handle{opacity:1;pointer-events:auto}
+  .corner-handle::after{content:'';position:absolute;right:8px;bottom:8px;width:12px;height:12px;background:var(--accent);border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,0.18)}
+  
+  /* controls */
+  .controls{width:100%;max-width:var(--book-w);display:flex;align-items:center;justify-content:space-between;color:#fff;margin-top:6px;gap:12px}
+  .btn{background:rgba(0,0,0,0.55);padding:10px 16px;border-radius:8px;cursor:pointer;border:0;color:#fff;font-weight:600;box-shadow:0 6px 14px rgba(0,0,0,0.12)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .progress{display:flex;gap:8px;align-items:center;justify-content:center}
+  .dot{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,0.35);box-shadow:0 2px 4px rgba(0,0,0,0.12);transition:all .25s}
+  .dot.active{transform:scale(1.3);background:var(--accent);box-shadow:0 6px 14px rgba(0,0,0,0.18)}
+  
+  /* responsive */
+  @media (max-width:980px){:root{--book-w:720px;--book-h:420px}.book-wrap{transform:scale(.92)}}
+  @media (max-width:720px){
+    :root{--book-w:360px;--book-h:600px}
+    .book-wrap{perspective:1400px}
+    .book{flex-direction:column;height:auto;gap:14px;transform:none!important}
+    .sheet{position:relative;width:100%;height:auto;transform:none!important;display:flex;gap:14px}
+    .face{position:relative;width:50%;transform:none!important}
+    .page-inner{height:260px;overflow:auto}
+    .spine{display:none}
+  }
+  /* small utilities */
+  ul{padding-left:18px}
+  .chip{display:inline-block;padding:6px 10px;border-radius:6px;background:#f5f7ff;margin:4px 6px 0 0}
+  form input,form textarea{width:100%;padding:10px;border:1px solid #eee;border-radius:6px}
+  .btn-primary{background:var(--accent);border:0;color:#fff}
+  
+  /* Tablet screens */
+  @media (max-width: 980px) {
+    :root {
+    --book-w: 720px;
+    --book-h: 420px;
+  }
+  .book-wrap {
+    transform: scale(.9);
+  }
+}
+
+/* Small tablets / big phones */
+@media (max-width: 720px) {
+  :root {
+    --book-w: 100%;
+    --book-h: auto;
+  }
+  
+  .book-wrap {
+    perspective: 1400px;
+    width: 100%;
+    height: auto;
+  }
+  
+  .book {
+    flex-direction: column;
+    height: auto;
+    transform: none !important;
+    gap: 12px;
+  }
+  
+  .sheet {
+    position: relative;
+    width: 100%;
+    height: auto;
+    transform: none !important;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .face {
+    position: relative;
+    width: 100%;
+    height: auto;
+    transform: none !important;
+  }
+  
+  .page-inner {
+    height: auto;
+    min-height: 240px;
+    padding: 20px;
+    overflow: visible;
+  }
+  
+  .spine {
+    display: none;
+  }
+  
+  /* Controls mobile-friendly */
+  .controls {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .controls .btn {
+    width: 100%;
+  }
+}
+
+/* Mobile friendly adjustments */
+@media (max-width: 720px) {
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+  }
+  
+  .stage {
+    width: 100%;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+  }
+  
+  .book-wrap {
+    width: 100%;
+    height: auto;
+    perspective: none; /* no 3D flip */
+  }
+  
+  .book {
+    flex-direction: column;
+    height: auto;
+    transform: none !important;
+    gap: 14px;
+  }
+  
+  .sheet {
+    position: relative;
+    width: 100%;
+    height: auto;
+    transform: none !important;
+    display: block;
+    margin-bottom: 14px;
+  }
+  
+  .face {
+    width: 100%;
+    height: auto;
+    transform: none !important;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  }
+  
+  .page-inner {
+    padding: 16px;
+    font-size: 13px;
+    line-height: 1.5;
+    height: auto;
+  }
+  
+  h2, .contact-title {
+    font-size: 16px !important;
+    margin-bottom: 12px;
+  }
+  
+  .profile-header {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+  }
+  
+  .profile-img {
+    width: 90px;
+    height: 90px;
+  }
+  
+  .profile-name { font-size: 18px; }
+  .profile-title { font-size: 14px; }
+  
+  .social-links {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(42px, 1fr));
+    gap: 10px;
+    width: 100%;
+    max-width: 240px;
+    margin: 0 auto;
+  }
+  
+  .social-icon {
+    width: 42px;
+    height: 42px;
+    font-size: 18px;
+    margin: 0 auto;
+  }
+  
+  .chip { font-size: 11px; padding: 4px 6px; }
+  
+  form input, form textarea {
+    font-size: 13px;
+    padding: 8px;
+  }
+  
+  /* Controls fixed at bottom for mobile */
+  .controls {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    padding: 10px 20px;
+    background: rgba(0,0,0,0.55);
+    display: flex;
+    gap: 10px;
+    justify-content: space-between;
+    z-index: 9999;
+    flex-wrap: wrap;
+    box-sizing: border-box;
+  }
+  
+  .controls .btn {
+    flex: 1;
+    font-size: 14px;
+    padding: 10px;
+  }
+  
+  .progress {
+    order: 2;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin-top: 8px;
+    gap: 8px;
+  }
+  
+  .dot { width: 9px; height: 9px; }
+}
+
+/* Extra small phones <480px */
+@media (max-width: 480px) {
+  body {
+    padding: 5px;
+  }
+  
+  .page-inner { font-size: 12px; padding: 12px; }
+  .profile-name { font-size: 16px; }
+  .profile-title { font-size: 12px; }
+  h2, .contact-title { font-size: 15px !important; }
+}
+
+
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="book-wrap" aria-label="Resume Flipbook">
+    <div class="book" id="book">
+      <div class="spine" aria-hidden="true"></div>
+      
+      <!-- Sheet 0 (bottom-most): Cover -->
+      <div class="sheet" data-index="0">
+  <!-- LEFT FACE (About + Contact) -->
+  <div class="face left">
+    <div class="page-inner about-page">
+      <h2>Who I Am</h2>
+      <p>
+        I am a passionate <strong>Full Stack Developer</strong> with expertise in creating responsive websites 
+        and scalable applications. I love solving problems with clean code and modern technologies.
+      </p>
+      
+      <div class="contact-info">
+        <p><i class="fa fa-map-marker-alt"></i> Roorkee, Uttarakhand</p>
+        <p><i class="fa fa-phone"></i> +91 9368966570</p>
+        <p><i class="fa fa-envelope"></i> 
+          <a href="mailto:lovkush@lkaiit.com">lovkush@lkaiit.com</a><br>
+          <a href="mailto:info@lkaiit.com">info@lkaiit.com</a>
+        </p>
+        <p><i class="fa fa-globe"></i> 
+          <a href="https://lkaiit.com" target="_blank">lkaiit.com</a>
+        </p>
+      </div>
+    </div>
+    <div class="corner-handle" title="Turn page"></div>
+  </div>
+  
+  <!-- RIGHT FACE (Profile) -->
+  <div class="face right">
+    <div class="page-inner profile-page">
+      <div class="profile-header">
+        <img src="lovkush.png" alt="Profile Photo" class="profile-img">
+        <div class="profile-info">
+          <h2 class="profile-name">Lovkush Pal</h2>
+          <h4 class="profile-title">Full Stack Developer</h4>
+          <p class="profile-summary">
+            Experienced developer skilled in both frontend & backend technologies.  
+            Specialized in building user-friendly applications with strong attention to detail, 
+            performance optimization, and scalability.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="corner-handle" title="Turn page"></div>
+  </div>
+</div>
+
+
+<!-- Sheet 1: Left = Work & Education, Right = Work Experience -->
+<div class="sheet" data-index="1">
+  <!-- Education -->
+  <div class="face left">
+    <div class="page-inner">
+      <h2>Education</h2>
+      
+      <!-- Timeline start -->
+      <div style="border-left:3px solid #6a7cf5; padding-left:15px; margin-top:10px">
+        
+        <div style="margin-bottom:20px">
+          <h3 style="font-size:15px; margin:0;">10th — G.H.S.S Gadharona (2019–2020)</h3>
+          <p style="font-size:13px; margin-top:6px; line-height:1.5;">
+            Completed 10th from G.H.S.S Gadharona, where I built a strong academic foundation and discipline.
+          </p>
+        </div>
+        
+        <div style="margin-bottom:20px">
+          <h3 style="font-size:15px; margin:0;">12th — Maharana Pratap Inter College (2020–2022)</h3>
+          <p style="font-size:13px; margin-top:6px; line-height:1.5;">
+            Completed 12th at Maharana Pratap Inter College, focusing on science and computer-related subjects that shaped my career interest.
+          </p>
+        </div>
+        
+        <div>
+          <h3 style="font-size:15px; margin:0;">BCA — BRD Group of Institution, Saliyarnagar (2022–2025)</h3>
+          <p style="font-size:13px; margin-top:6px; line-height:1.5;">
+            Successfully completed BCA from BRD Group of Institution, gaining strong knowledge in web systems, databases, and full-stack development.
+          </p>
+        </div>
+        
+      </div>
+      <!-- Timeline end -->
+      
+    </div>
+    <div class="corner-handle" title="Turn page"></div>
+  </div>
+  
+  <!-- Work Experience -->
+  <div class="face right">
+    <div class="page-inner">
+      <h2>Work Experience</h2>
+
+      <!-- Timeline start -->
+      <div style="border-left:3px solid #6a7cf5; padding-left:15px; margin-top:10px">
+        
+        <div style="margin-bottom:20px">
+          <h3 style="font-size:15px; margin:0;">Company A — Frontend Developer (2021–2023)</h3>
+          <p style="font-size:13px; margin-top:6px; line-height:1.5;">
+            Worked on frontend features, improved performance, and collaborated closely with designers to build modern UI.
+          </p>
+        </div>
+
+        <div style="margin-bottom:20px">
+          <h3 style="font-size:15px; margin:0;">Company B — Fullstack Developer (2019–2021)</h3>
+          <p style="font-size:13px; margin-top:6px; line-height:1.5;">
+            Developed fullstack applications, created reusable components, and managed databases for scalable solutions.
+          </p>
+        </div>
+
+        <div>
+          <h3 style="font-size:15px; margin:0;">Acmez Pvt Ltd — WordPress Expert (3 Months)</h3>
+          <p style="font-size:13px; margin-top:6px; line-height:1.5;">
+            Worked as a WordPress Expert at Acmez Pvt Ltd, focusing on theme customization, plugin integration, and website optimization.
+          </p>
+        </div>
+
+      </div>
+      <!-- Timeline end -->
+
+    </div>
+    <div class="corner-handle" title="Turn page"></div>
+  </div>
+</div>
+
+
+
+      
+      <!-- Sheet 2: Left = Skills, Right = Services -->
+      <div class="sheet" data-index="2">
+  <!-- Skills -->
+  <div class="face left">
+    <div class="page-inner">
+      <h2>Skills</h2>
+
+      <!-- Skills cards -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:12px;">
+        
+        <div style="background:#fff;border:1px solid #ddd;padding:10px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,0.08);text-align:center;font-size:13px;">HTML</div>
+        <div style="background:#fff;border:1px solid #ddd;padding:10px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,0.08);text-align:center;font-size:13px;">CSS</div>
+        <div style="background:#fff;border:1px solid #ddd;padding:10px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,0.08);text-align:center;font-size:13px;">JavaScript</div>
+        <div style="background:#fff;border:1px solid #ddd;padding:10px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,0.08);text-align:center;font-size:13px;">React</div>
+        <div style="background:#fff;border:1px solid #ddd;padding:10px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,0.08);text-align:center;font-size:13px;">Node.js</div>
+        <div style="background:#fff;border:1px solid #ddd;padding:10px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,0.08);text-align:center;font-size:13px;">PHP</div>
+        <div style="background:#fff;border:1px solid #ddd;padding:10px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,0.08);text-align:center;font-size:13px;">WordPress</div>
+        <div style="background:#fff;border:1px solid #ddd;padding:10px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,0.08);text-align:center;font-size:13px;">MySQL</div>
+        <div style="background:#fff;border:1px solid #ddd;padding:10px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,0.08);text-align:center;font-size:13px;">Git & GitHub</div>
+        <div style="background:#fff;border:1px solid #ddd;padding:10px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,0.08);text-align:center;font-size:13px;">Tailwind CSS</div>
+        <div style="background:#fff;border:1px solid #ddd;padding:10px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,0.08);text-align:center;font-size:13px;">Figma / UI Design</div>
+        <div style="background:#fff;border:1px solid #ddd;padding:10px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,0.08);text-align:center;font-size:13px;">SEO Basics</div>
+      </div>
+    </div>
+    <div class="corner-handle" title="Turn page"></div>
+  </div>
+
+  <!-- Services -->
+  <div class="face right">
+    <div class="page-inner">
+      <h2>Services</h2>
+
+      <!-- Services cards -->
+      <div style="display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px;">
+
+        <div style="background:#fff;border:1px solid #ddd;padding:10px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,0.08);">
+          <h3 style="font-size:14px;margin:0 0 4px 0;">Frontend Development</h3>
+          <p style="font-size:12px;line-height:1.4;margin:0;">Responsive React UIs with performance & accessibility.</p>
+        </div>
+
+        <div style="background:#fff;border:1px solid #ddd;padding:10px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,0.08);">
+          <h3 style="font-size:14px;margin:0 0 4px 0;">WordPress Solutions</h3>
+          <p style="font-size:12px;line-height:1.4;margin:0;">Custom themes & plugins with scalable code.</p>
+        </div>
+
+        <div style="background:#fff;border:1px solid #ddd;padding:10px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,0.08);">
+          <h3 style="font-size:14px;margin:0 0 4px 0;">Optimization</h3>
+          <p style="font-size:12px;line-height:1.4;margin:0;">Speed, SEO, and clean code improvements.</p>
+        </div>
+
+        <div style="background:#fff;border:1px solid #ddd;padding:10px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,0.08);">
+          <h3 style="font-size:14px;margin:0 0 4px 0;">UI/UX Design</h3>
+          <p style="font-size:12px;line-height:1.4;margin:0;">Clean interfaces & reusable design components.</p>
+        </div>
+
+      </div>
+    </div>
+    <div class="corner-handle" title="Turn page"></div>
+  </div>
+</div>
+
+
+  <!-- Sheet 3: Left = Projects, Right = Project Links -->
+<div class="sheet" data-index="3">
+  <!-- LEFT FACE (Projects Cards) -->
+  <div class="face left">
+    <div class="page-inner">
+      <h2>Projects</h2>
+
+      <!-- Project cards -->
+      <div style="display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px;">
+
+        <div style="background:#fff;border:1px solid #ddd;padding:12px;border-radius:10px;box-shadow:0 2px 6px rgba(0,0,0,0.08);">
+          <h3 style="font-size:15px;margin:0 0 6px 0;">Project 1 — Billing System</h3>
+          <p style="font-size:13px;margin:0;line-height:1.5;">
+            Developed a billing system with invoice generation, reports, and easy user management.
+          </p>
+        </div>
+
+        <div style="background:#fff;border:1px solid #ddd;padding:12px;border-radius:10px;box-shadow:0 2px 6px rgba(0,0,0,0.08);">
+          <h3 style="font-size:15px;margin:0 0 6px 0;">Project 2 — Personal Blog</h3>
+          <p style="font-size:13px;margin:0;line-height:1.5;">
+            Built a blogging platform with categories, tags, and SEO optimization. 
+          </p>
+        </div>
+
+        <div style="background:#fff;border:1px solid #ddd;padding:12px;border-radius:10px;box-shadow:0 2px 6px rgba(0,0,0,0.08);">
+          <h3 style="font-size:15px;margin:0 0 6px 0;">Project 3 — Portfolio Website</h3>
+          <p style="font-size:13px;margin:0;line-height:1.5;">
+            Personal portfolio showcasing skills, projects, and services with a clean responsive design.
+          </p>
+        </div>
+
+        <div style="background:#fff;border:1px solid #ddd;padding:12px;border-radius:10px;box-shadow:0 2px 6px rgba(0,0,0,0.08);">
+          <h3 style="font-size:15px;margin:0 0 6px 0;">Project 4 — WordPress Theme</h3>
+          <p style="font-size:13px;margin:0;line-height:1.5;">
+            Custom WordPress theme (image preview to be added).
+          </p>
+        </div>
+
+      </div>
+    </div>
+    <div class="corner-handle" title="Turn page"></div>
+  </div>
+
+  <!-- RIGHT FACE (Project Links + Soft Skills) -->
+  <div class="face right">
+    <div class="page-inner">
+      <h2>Project Links</h2>
+
+      <!-- Links cards -->
+      <div style="display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px;">
+
+        <div style="background:#fff;border:1px solid #ddd;padding:10px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,0.08);font-size:13px;">
+          <span>📂 Billing System — (Private Repo / Demo)</span>
+        </div>
+
+        <div style="background:#fff;border:1px solid #ddd;padding:10px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,0.08);font-size:13px;">
+          <a href="https://lkaiit.com" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:#333;">
+            🌐 Personal Blog — lkaiit.com
+          </a>
+        </div>
+
+        <div style="background:#fff;border:1px solid #ddd;padding:10px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,0.08);font-size:13px;">
+          <a href="https://lokeshgoswami.xyz" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:#333;">
+            💼 Portfolio Website — lokeshgoswami.xyz
+          </a>
+        </div>
+
+        <div style="background:#fff;border:1px solid #ddd;padding:10px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,0.08);font-size:13px;">
+          <span>🎨 WordPress Theme — (Preview Coming Soon)</span>
+        </div>
+      </div>
+
+      <!-- Soft Skills -->
+      <h2 style="margin-top:18px;">Soft Skills</h2>
+      <ul style="font-size:13px;line-height:1.6;margin:10px 0 0 18px;">
+        <li>Problem Solving & Critical Thinking</li>
+        <li>Team Collaboration & Communication</li>
+        <li>Adaptability & Quick Learning</li>
+        <li>Time Management & Ownership</li>
+      </ul>
+    </div>
+    <div class="corner-handle" title="Turn page"></div>
+  </div>
+</div>
+
+<!-- Sheet 4 (Top-most): Contact -->
+<div class="sheet" data-index="4">
+
+  <!-- LEFT FACE (Contact Form) -->
+  <div class="face left">
+    <div class="page-inner">
+      <h2>Contact</h2>
+      <form id="contactForm" style="display:flex;flex-direction:column;gap:8px;margin-top:6px;">
+        <input id="name" placeholder="Name" required />
+        <input id="email" placeholder="Email" type="email" required />
+        <textarea id="message" placeholder="Message" rows="4" required></textarea>
+        <button type="button" id="sendBtn" class="btn btn-primary">Send Message</button>
+      </form>
+      <div id="sentMsg" style="display:none;margin-top:8px;color:green;">
+        Message ready to be sent (demo).
+      </div>
+    </div>
+    <div class="corner-handle" title="Turn page"></div>
+  </div>
+
+  <!-- RIGHT FACE (Social Links) -->
+  <div class="face right">
+    <div class="page-inner contact-page">
+      <h2 class="contact-title">Get in Touch</h2>
+      <div class="social-links" style="display:flex;gap:10px;margin-top:6px;">
+        <a href="https://facebook.com" target="_blank" class="social-icon fb" aria-label="Facebook">
+          <i class="fab fa-facebook-f"></i>
+        </a>
+        <a href="https://twitter.com" target="_blank" class="social-icon tw" aria-label="Twitter">
+          <i class="fab fa-twitter"></i>
+        </a>
+        <a href="https://linkedin.com/in/yourprofile" target="_blank" class="social-icon li" aria-label="LinkedIn">
+          <i class="fab fa-linkedin-in"></i>
+        </a>
+        <a href="https://github.com/yourprofile" target="_blank" class="social-icon gh" aria-label="GitHub">
+          <i class="fab fa-github"></i>
+        </a>
+        <a href="https://instagram.com" target="_blank" class="social-icon ig" aria-label="Instagram">
+          <i class="fab fa-instagram"></i>
+        </a>
+        <a href="https://youtube.com/@yourchannel" target="_blank" class="social-icon yt" aria-label="YouTube">
+          <i class="fab fa-youtube"></i>
+        </a>
+      </div>
+    </div>
+    <div class="corner-handle" title="Turn page"></div>
+  </div>
+
+</div>
+
+
+    </div><!-- book -->
+  </div><!-- book wrap -->
+
+  <!-- Controls -->
+  <div class="controls" style="max-width:var(--book-w);">
+    <button class="btn" id="btnPrev">← Previous</button>
+    <div class="progress" id="dots"></div>
+    <button class="btn" id="btnNext">Next →</button>
+     <!-- <button class="btn btn-primary" id="downloadPDF">Download Resume</button> -->
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const sheets = Array.from(document.querySelectorAll('.sheet'));
+  const btnNext = document.getElementById('btnNext');
+  const btnPrev = document.getElementById('btnPrev');
+  const dotsWrap = document.getElementById('dots');
+  const total = sheets.length;
+  let current = 0; // how many sheets are flipped
+
+  const BASE_TOP = 1000;    // z-base for unflipped stack
+  const BASE_BOTTOM = 800;  // z-base for flipped stack
+  let isAnimating = false;
+
+  // initial stacking: make sheet 0 the topmost unflipped sheet
+  sheets.forEach((s, i) => {
+    s.style.zIndex = BASE_TOP + (total - i);
+  });
+
+  // create progress dots (0..total)
+  for (let i = 0; i <= total; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (i === 0 ? ' active' : '');
+    dot.dataset.index = i;
+    dot.title = i + ' / ' + total;
+    dotsWrap.appendChild(dot);
+  }
+  const dots = Array.from(dotsWrap.querySelectorAll('.dot'));
+
+  function updateControls() {
+    dots.forEach(d => d.classList.remove('active'));
+    const activeIndex = Math.max(0, Math.min(current, total));
+    const dot = dots[activeIndex];
+    if (dot) dot.classList.add('active');
+
+    btnPrev.disabled = current === 0 || isAnimating;
+    btnNext.disabled = current === total || isAnimating;
+  }
+
+  // apply flipped classes + tidy up stacking after a change (called after transition)
+  function updateStacking() {
+    sheets.forEach((sheet, idx) => {
+      if (idx < current) {
+        sheet.classList.add('flipped');
+        sheet.style.zIndex = BASE_BOTTOM + idx; // flipped pages go below
+      } else {
+        sheet.classList.remove('flipped');
+        sheet.style.zIndex = BASE_TOP + (total - idx); // unflipped pages on top
+      }
+    });
+    updateControls();
+  }
+
+  // helper: returns a promise that resolves when the sheet's transform transition ends
+  function animateSheetFlip(sheet, addFlip) {
+    return new Promise((resolve) => {
+      const onEnd = (e) => {
+        if (e.propertyName !== 'transform') return;
+        sheet.removeEventListener('transitionend', onEnd);
+        resolve();
+      };
+      sheet.addEventListener('transitionend', onEnd);
+      // trigger flip/unflip in next frame
+      requestAnimationFrame(() => {
+        if (addFlip) sheet.classList.add('flipped');
+        else sheet.classList.remove('flipped');
+      });
+    });
+  }
+
+  // flip one forward (returns promise)
+  async function flipNextOnce() {
+    if (isAnimating || current >= total) return;
+    isAnimating = true;
+    updateControls();
+
+    const sheet = sheets[current];
+    // bring the sheet above everything while animating
+    sheet.style.zIndex = BASE_TOP + total + 100 + current;
+    // animate
+    await animateSheetFlip(sheet, true);
+    // after animation, mark it flipped and put it below
+    current++;
+    updateStacking();
+    isAnimating = false;
+    updateControls();
+  }
+
+  // unflip one (returns promise)
+  async function flipPrevOnce() {
+    if (isAnimating || current <= 0) return;
+    isAnimating = true;
+    updateControls();
+
+    const idx = current - 1;
+    const sheet = sheets[idx];
+    // bring it above everything while animating back
+    sheet.style.zIndex = BASE_TOP + total + 200 + idx;
+    // animate unflip
+    await animateSheetFlip(sheet, false);
+    // after animation, decrement and restore stack
+    current--;
+    updateStacking();
+    isAnimating = false;
+    updateControls();
+  }
+
+  // wire buttons (don't await intentionally to keep UI responsive; internals guard with isAnimating)
+  btnNext.addEventListener('click', () => { flipNextOnce(); });
+  btnPrev.addEventListener('click', () => { flipPrevOnce(); });
+
+  // face & corner handles - ignore clicks while animating
+  sheets.forEach((sheet, idx) => {
+    const rightFace = sheet.querySelector('.face.right');
+    const leftFace = sheet.querySelector('.face.left');
+
+    if (rightFace) {
+      rightFace.addEventListener('click', () => {
+        if (isAnimating) return;
+        if (idx === current) flipNextOnce();
+      });
+    }
+    if (leftFace) {
+      leftFace.addEventListener('click', () => {
+        if (isAnimating) return;
+        if (idx === current - 1) flipPrevOnce();
+      });
+    }
+    const handles = sheet.querySelectorAll('.corner-handle');
+    handles.forEach(h => h.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (isAnimating) return;
+      const face = h.closest('.face');
+      if (!face) return;
+      if (face.classList.contains('right')) {
+        if (idx === current) flipNextOnce();
+      } else {
+        if (idx === current - 1) flipPrevOnce();
+      }
+    }));
+  });
+
+  // dots click -> animate sequentially using await
+  dots.forEach(dot => dot.addEventListener('click', async () => {
+    const target = Number(dot.dataset.index);
+    if (target === current || isAnimating) return;
+    if (target > current) {
+      const steps = target - current;
+      for (let i = 0; i < steps; i++) {
+        await flipNextOnce();
+      }
+    } else {
+      const steps = current - target;
+      for (let i = 0; i < steps; i++) {
+        await flipPrevOnce();
+      }
+    }
+  }));
+
+  // keyboard
+  document.addEventListener('keydown', (e) => {
+    if (isAnimating) return;
+    if (e.key === 'ArrowRight') flipNextOnce();
+    if (e.key === 'ArrowLeft') flipPrevOnce();
+    if (e.key === 'Home') { current = 0; updateStacking(); }
+    if (e.key === 'End') { current = total; updateStacking(); }
+  });
+
+  // touch swipe
+  let touchStartX = null, touchStartTime = 0;
+  const wrap = document.querySelector('.book-wrap');
+  wrap.addEventListener('touchstart', (e) => {
+    const t = e.touches[0];
+    touchStartX = t.clientX;
+    touchStartTime = Date.now();
+  }, { passive: true });
+  wrap.addEventListener('touchend', (e) => {
+    if (isAnimating) return;
+    if (touchStartX === null) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - touchStartX;
+    const dt = Date.now() - touchStartTime;
+    if (Math.abs(dx) > 40 && dt < 600) {
+      if (dx < 0) flipNextOnce(); else flipPrevOnce();
+    }
+    touchStartX = null;
+  });
+
+  // demo contact form action
+  const sendBtn = document.getElementById('sendBtn');
+  const sentMsg = document.getElementById('sentMsg');
+  if (sendBtn) {
+    sendBtn.addEventListener('click', () => {
+      sentMsg.style.display = 'block';
+      setTimeout(() => sentMsg.style.display = 'none', 3000);
+    });
+  }
+  
+  // initial layout
+  updateStacking();
+});
+</script>
+<script>
+document.getElementById('downloadPDF').addEventListener('click', () => {
+  // Use jsPDF from the UMD namespace
+  const doc = new window.jspdf.jsPDF({
+    unit: 'pt',
+    format: 'a4'
+  });
+
+  // Add your content
+  const margin = 40;
+  let y = margin;
+
+  // Header
+  doc.setFontSize(20);
+  doc.setFont("helvetica", "bold");
+  doc.text("Lovkush Pal", margin, y);
+  y += 25;
+  doc.setFontSize(14);
+  doc.setFont("helvetica", "normal");
+  doc.text("Full Stack Developer", margin, y);
+  y += 30;
+
+  // Contact info
+  doc.setFontSize(12);
+  const contacts = [
+    "Location: Roorkee, Uttarakhand",
+    "Phone: +91 9368966570",
+    "Email: lovkush@lkaiit.com, info@lkaiit.com",
+    "Website: https://lkaiit.com"
+  ];
+  contacts.forEach(line => {
+    doc.text(line, margin, y);
+    y += 18;
+  });
+  y += 10;
+
+  // Summary
+  doc.setFont("helvetica", "italic");
+  doc.text(
+    "Experienced developer skilled in both frontend & backend technologies. Specialized in building user-friendly applications with strong attention to detail, performance optimization, and scalability.",
+    margin,
+    y,
+    { maxWidth: 500 }
+  );
+  y += 60;
+
+  // Education & Work Experience
+  doc.setFont("helvetica", "bold");
+  doc.text("Education:", margin, y);
+  y += 18;
+  doc.setFont("helvetica", "normal");
+  doc.text("B.Tech — ABC University", margin + 20, y);
+  y += 18;
+  doc.text("M.Tech — XYZ University", margin + 20, y);
+  y += 25;
+
+  doc.setFont("helvetica", "bold");
+  doc.text("Work Experience:", margin, y);
+  y += 18;
+  doc.setFont("helvetica", "normal");
+  doc.text("Company A — Frontend Developer (2021–2023)", margin + 20, y);
+  y += 18;
+  doc.text("Company B — Fullstack Developer (2019–2021)", margin + 20, y);
+  y += 25;
+
+  // Skills
+  doc.setFont("helvetica", "bold");
+  doc.text("Skills:", margin, y);
+  y += 18;
+  doc.setFont("helvetica", "normal");
+  doc.text("HTML, CSS, JavaScript, React, Node.js, PHP, WordPress, MySQL", margin + 20, y);
+  y += 25;
+
+  // Projects
+  doc.setFont("helvetica", "bold");
+  doc.text("Projects:", margin, y);
+  y += 18;
+  doc.setFont("helvetica", "normal");
+  doc.text("Project X — E-commerce redesign", margin + 20, y);
+  y += 18;
+  doc.text("Project Y — Dashboard & analytics", margin + 20, y);
+  y += 25;
+
+  // Services
+  doc.setFont("helvetica", "bold");
+  doc.text("Services:", margin, y);
+  y += 18;
+  doc.setFont("helvetica", "normal");
+  doc.text("Frontend development, WordPress themes & plugins, Website optimization, UI/UX design", margin + 20, y);
+  y += 25;
+
+  // Footer (Optional)
+  doc.setFontSize(10);
+  doc.setTextColor(100);
+  doc.text("Generated from interactive resume flipbook", margin, 820);
+
+  // Save PDF
+  doc.save("Lovkush_Pal_Resume.pdf");
+});
+</script>
+</body>
+</html>
